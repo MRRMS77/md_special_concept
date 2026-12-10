@@ -209,7 +209,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,4.
 .stp.pinned{height:calc(var(--n) * 38vh + 100vh)}
 .stp.pinned .pin{position:sticky;top:72px;height:calc(100vh - 72px);display:flex;flex-direction:column;overflow:hidden;padding-block:28px 92px}
 .stp.pinned .rail{overflow:visible;scroll-snap-type:none;will-change:transform;flex:1;min-height:0;padding-block:8px 0;margin-block:0}
-.stp.pinned .sc2 img{aspect-ratio:auto;flex:1 1 0;min-height:140px;height:0}
+.stp.pinned .sc2 img{aspect-ratio:auto;flex:1 1 0;min-height:140px;height:0}.stp:not(.pinned) .sc2 img{aspect-ratio:auto;flex:1 1 auto;height:clamp(190px,52vw,240px);min-height:clamp(190px,52vw,240px)}
 </style>
 <section class="stp" id="steps" style="--n:6"><div class="pin">
   <div class="hd2"><div><h2>От заявки до первой чашки</h2><p class="lead" style="margin-top:14px">Шесть шагов, на каждом — понятный результат и человек из команды Special рядом.</p></div>
