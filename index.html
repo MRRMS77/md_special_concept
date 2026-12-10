@@ -252,7 +252,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,4.
 .cf-nav{display:flex;gap:10px;align-items:center}.cf-nav .arr:disabled{opacity:.3;cursor:default;background:transparent;color:var(--ink)}
 .ctrack{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:22px calc(-1 * max(5vw,16px,(100vw - 1240px)/2)) -24px;padding:20px max(5vw,16px,(100vw - 1240px)/2) 48px;scroll-padding-inline:max(5vw,16px,(100vw - 1240px)/2);overscroll-behavior-x:contain}.ctrack::-webkit-scrollbar{display:none}
 .cafe{position:relative;flex:0 0 clamp(290px,38vw,500px);scroll-snap-align:start;border-radius:var(--r);overflow:hidden;background:#2a1517;box-shadow:0 10px 26px rgba(60,20,20,.13);isolation:isolate}
-.gal{position:relative;aspect-ratio:5/6;overflow:hidden;touch-action:pan-y}
+.gal{position:relative;aspect-ratio:5/6;overflow:hidden}
 .gt{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .gt img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .dots{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:5px;z-index:2;pointer-events:none}.dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,246,238,.45);transition:background .3s}.dots i.on{background:#fff6ee}
@@ -500,16 +500,24 @@ cards2.forEach(card=>{const g=card.querySelector('.gal'),t=card.querySelector('.
  card.querySelector('.gp').onclick=()=>go(i-1);card.querySelector('.gn').onclick=()=>go(i+1);
  t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
  let pid=null,sx=0,sy=0,dx=0,drag=null,W=1;
- g.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.ga'))return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;dx=0;drag=null;W=g.clientWidth||1});
- g.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;dx=e.clientX-sx;const dy=e.clientY-sy;
-  if(drag===null){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;drag=Math.abs(dx)>Math.abs(dy);if(!drag){pid=null;return}try{g.setPointerCapture(pid)}catch(_){}t.style.transition='none'}
-  const off=((i===0&&dx>0)||(i===n-1&&dx<0))?dx*.35:dx;t.style.transform=`translateX(calc(${-i*100}% + ${off}px))`});
- const end=e=>{if(e.pointerId!==pid)return;const was=drag;pid=null;drag=null;if(!was)return;const th=Math.min(70,W*.16);
-  if(e.type==='pointercancel'){set(i);return}
+ const move=off=>{t.style.transform=`translateX(calc(${-i*100}% + ${off}px))`};
+ const finish=(cancel)=>{const was=drag;drag=null;if(!was)return;if(cancel){set(i);return}const th=Math.min(60,W*.14);
   if(dx<-th){if(i<n-1)set(i+1);else{set(i);cg.scrollBy({left:cfStep(),behavior:'smooth'})}}
   else if(dx>th){if(i>0)set(i-1);else{set(i);cg.scrollBy({left:-cfStep(),behavior:'smooth'})}}
   else set(i)};
- g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ const damp=d=>((i===0&&d>0)||(i===n-1&&d<0))?d*.35:d;
+ g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0||e.target.closest('.ga'))return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;dx=0;drag=null;W=g.clientWidth||1});
+ g.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;dx=e.clientX-sx;const dy=e.clientY-sy;
+  if(drag===null){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;drag=Math.abs(dx)>Math.abs(dy);if(!drag){pid=null;return}try{g.setPointerCapture(pid)}catch(_){}t.style.transition='none'}
+  if(drag)move(damp(dx))});
+ g.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;finish(false)});g.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;finish(true)});
+ let tm=null;
+ g.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.ga')){tm=null;return}const p=e.touches[0],r=g.getBoundingClientRect(),rel=(p.clientX-r.left)/r.width;
+  if(rel<.2||rel>.8){tm=null;return}tm=1;sx=p.clientX;sy=p.clientY;dx=0;drag=null;W=r.width||1},{passive:true});
+ g.addEventListener('touchmove',e=>{if(!tm)return;const p=e.touches[0];dx=p.clientX-sx;const dy=p.clientY-sy;
+  if(drag===null){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;drag=Math.abs(dx)>=Math.abs(dy);if(!drag){tm=null;return}t.style.transition='none'}
+  if(drag){e.preventDefault();move(damp(dx))}},{passive:false});
+ g.addEventListener('touchend',()=>{if(!tm)return;tm=null;finish(false)});g.addEventListener('touchcancel',()=>{if(!tm)return;tm=null;finish(true)});
  g.addEventListener('click',e=>{if(Math.abs(dx)>7)e.preventDefault()},true)});
 const cfPrev=document.getElementById('cfPrev'),cfNext=document.getElementById('cfNext');
 const cfStep=()=>cards2[0].getBoundingClientRect().width+18;
