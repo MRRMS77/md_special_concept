@@ -48,7 +48,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,4.
   <a class="logo" href="#top" aria-label="Special — на главную"><svg aria-hidden="true"><use href="#logo"/></svg></a>
   <a class="hd-tag" href="#form">Франшиза кофейни с кухней</a>
 </div></header>
-<a class="btn btn-wine fab" href="#form">Стать партнёром</a>
+<a class="btn btn-wine fab hide" href="#form">Стать партнёром</a>
 
 <style>
 .hero{background:var(--lav);color:var(--on-lav);padding:clamp(28px,3.5vw,64px) max(5vw,16px) clamp(40px,4vw,72px);overflow:hidden}.hero .wrap{max-width:1480px}
@@ -584,7 +584,7 @@ document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.
 try{const c=localStorage.getItem('special-lead-city');if(c)form.city.value=c}catch(_){}
 const fab=document.querySelector('.fab'),fabMq=matchMedia('(min-width:601px) and (max-width:820px)');let inApply=false,inHero=true;const fabSet=()=>fab.classList.toggle('hide',inApply||inHero);fabSet();fabMq.addEventListener?.('change',fabSet);
 new IntersectionObserver(es=>{inApply=es[0].isIntersecting;fabSet()},{threshold:.15}).observe(document.getElementById('apply'));
-const heroVis=new Set(),heroIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?heroVis.add(e.target):heroVis.delete(e.target));inHero=heroVis.size>0;fabSet()},{rootMargin:'-72px 0px 0px 0px',threshold:.6});document.querySelectorAll('.hero-btn').forEach(el=>heroIO.observe(el));
+{const hb=document.querySelector('.hero-btn');let tk=false;const chk=()=>{tk=false;const r=hb.getBoundingClientRect();const v=inHero;inHero=r.height>0&&r.top+r.height*.4>73;if(v!==inHero)fabSet()};addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(chk)}},{passive:true});addEventListener('resize',chk);chk();fabSet()}
 const f2=document.getElementById('leadForm2'),err2=document.getElementById('err2');
 const v2=n=>{const x=f2.querySelector(`[name=${n}]:checked`)||f2.querySelector(`[name=${n}]:not([type=radio])`);return x?x.value.trim():''};
 f2.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>x.classList.remove('bad')));
