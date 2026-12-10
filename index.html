@@ -142,7 +142,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(44px,5.
 <section class="band why" id="why"><div class="wrap">
   <div class="wy-h"><h2>Восемь причин<br>выбрать Special</h2><p class="lead">Всё, что обычно приходится выстраивать годами, в Special уже работает — вы получаете систему, а не только вывеску.</p></div>
   <div class="wy">
-    <div class="wy-pic" id="wyPic" aria-hidden="true"><span class="wy-num" id="wyNum">1<small>из 8</small></span></div>
+    <div class="wy-pic" id="wyPic" aria-hidden="true"><span class="wy-num" id="wyNum">1</span></div>
     <ol class="wy-list" id="wyList"></ol>
   </div>
 </div></section>
@@ -446,9 +446,9 @@ const wyPic=document.getElementById('wyPic'),wyList=document.getElementById('wyL
 wyPic.insertAdjacentHTML('afterbegin',ADV.map((a,i)=>`<img src="${a[0]}" alt="" ${i?'loading="lazy"':''}>`).join(''));
 wyList.innerHTML=ADV.map((a,i)=>`<li class="wy-it"><button type="button" aria-expanded="false" id="wyb${i}"><span class="n">${i+1}</span><h3>${esc(a[1])}</h3><span class="pl" aria-hidden="true">+</span></button><div class="bd"><div><p>${esc(a[2])}</p></div></div><div class="pg" aria-hidden="true"><i></i></div></li>`).join('');
 const wyImgs=[...wyPic.querySelectorAll('img')],wyIts=[...wyList.children];let wyCur=0,wyT=0,wyVis=false,wyLeft=0,wyStart=0,wyGoing=false;
-const WYD=8000,wyAuto=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)').matches;
+const WYD=6000,wyAuto=matchMedia('(min-width:861px) and (prefers-reduced-motion:no-preference)').matches;
 const wySet=i=>{wyCur=i;wyImgs.forEach((m,j)=>m.classList.toggle('on',j===i));wyIts.forEach((t,j)=>{t.classList.toggle('on',j===i);t.classList.remove('run');t.firstElementChild.setAttribute('aria-expanded',j===i)});
- wyNum.innerHTML=`${i+1}<small>из ${ADV.length}</small>`;clearTimeout(wyT);wyGoing=false;wyLeft=WYD;wyIts.forEach(t=>t.classList.remove('hold'));if(!wyAuto)return;const it=wyIts[i];void it.offsetWidth;it.style.setProperty('--dur',WYD+'ms');it.classList.add('run');if(wyVis)wyResume();else it.classList.add('hold')};
+ wyNum.textContent=i+1;clearTimeout(wyT);wyGoing=false;wyLeft=WYD;wyIts.forEach(t=>t.classList.remove('hold'));if(!wyAuto)return;const it=wyIts[i];void it.offsetWidth;it.style.setProperty('--dur',WYD+'ms');it.classList.add('run');if(wyVis)wyResume();else it.classList.add('hold')};
 const wyPause=()=>{if(wyGoing){clearTimeout(wyT);wyLeft=Math.max(0,wyLeft-(performance.now()-wyStart));wyGoing=false}wyIts[wyCur].classList.add('hold')};
 const wyResume=()=>{if(!wyAuto||wyGoing)return;wyIts[wyCur].classList.remove('hold');wyStart=performance.now();wyGoing=true;wyT=setTimeout(()=>wySet((wyCur+1)%ADV.length),wyLeft)};
 wyIts.forEach((t,i)=>t.firstElementChild.onclick=()=>wySet(i));
