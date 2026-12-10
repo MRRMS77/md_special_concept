@@ -205,7 +205,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,4.
 .sc2 .k{grid-row:span 2;font:400 72px/.85 var(--serif);color:var(--lav)}
 .sc2 h3{color:var(--wine);padding-top:4px}.sc2 p{color:var(--mute);font-size:15px}
 .sc2.on{box-shadow:0 22px 50px rgba(120,60,50,.16);transform:translateY(-6px)}
-.sc2.fin{background:var(--lav);border-color:var(--lav)}.sc2.fin .k{color:#a23c2c}.sc2.fin h3{color:#3a1310}.sc2.fin p{color:#3a1913}.sc2.fin .btn{margin:0 26px 26px;align-self:flex-start}
+.sc2.fin{background:var(--lav);border-color:var(--lav)}.sc2.fin .k{color:#a23c2c}.sc2.fin h3{color:#3a1310}.sc2.fin p{color:#3a1913}.sc2.fin .btn{margin:0 26px 26px;align-self:flex-start;min-height:clamp(60px,calc(38px + 1.6vw),72px);padding:0 clamp(34px,2.8vw,52px);font-size:clamp(17px,calc(11px + .5vw),20px)}
 .stp.pinned{height:calc(var(--n) * 38vh + 100vh)}
 .stp.pinned .pin{position:sticky;top:72px;height:calc(100vh - 72px);display:flex;flex-direction:column;overflow:hidden;padding-block:28px 92px}
 .stp.pinned .rail{overflow:visible;scroll-snap-type:none;will-change:transform;flex:1;min-height:0;padding-block:8px 0;margin-block:0}
@@ -583,7 +583,7 @@ document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.
 try{const c=localStorage.getItem('special-lead-city');if(c)form.city.value=c}catch(_){}
 const fab=document.querySelector('.fab'),fabMq=matchMedia('(min-width:601px) and (max-width:820px)');let inApply=false,inHero=true;const fabSet=()=>fab.classList.toggle('hide',inApply||inHero);fabSet();fabMq.addEventListener?.('change',fabSet);
 new IntersectionObserver(es=>{inApply=es[0].isIntersecting;fabSet()},{threshold:.15}).observe(document.getElementById('apply'));
-const heroVis=new Set(),heroIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?heroVis.add(e.target):heroVis.delete(e.target));inHero=heroVis.size>0;fabSet()},{threshold:0});document.querySelectorAll('.hero-btn').forEach(el=>heroIO.observe(el));
+const heroVis=new Set(),heroIO=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?heroVis.add(e.target):heroVis.delete(e.target));inHero=heroVis.size>0;fabSet()},{rootMargin:'-72px 0px 0px 0px',threshold:.6});document.querySelectorAll('.hero-btn').forEach(el=>heroIO.observe(el));
 const f2=document.getElementById('leadForm2'),err2=document.getElementById('err2');
 const v2=n=>{const x=f2.querySelector(`[name=${n}]:checked`)||f2.querySelector(`[name=${n}]:not([type=radio])`);return x?x.value.trim():''};
 f2.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>x.classList.remove('bad')));
