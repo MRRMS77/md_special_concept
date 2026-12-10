@@ -257,7 +257,7 @@ a{color:inherit}.wrap{max-width:1240px;margin:0 auto}.band{padding:clamp(40px,4.
 .gt img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .dots{position:absolute;left:16px;right:16px;top:14px;display:flex;gap:5px;z-index:2;pointer-events:none}.dots i{flex:1;height:3px;border-radius:3px;background:rgba(255,246,238,.45);transition:background .3s}.dots i.on{background:#fff6ee}
 .gal .ga{position:absolute;top:38%;translate:0 -50%;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,246,238,.9);color:#3a1913;font-size:18px;cursor:pointer;opacity:0;transition:opacity .25s,background .2s}.gal .ga:hover{background:#fff}.gal .gp{left:12px}.gal .gn{right:12px}
-.cafe:hover .ga,.gal .ga:focus-visible{opacity:1}@media(hover:none){.gal .ga{display:none}}
+.cafe:hover .ga,.gal .ga:focus-visible{opacity:1}@media(hover:none){.gal .ga{display:none}.ctrack{touch-action:pan-y;scroll-snap-type:none}}
 .plate{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:90px 24px 24px;background:linear-gradient(180deg,rgba(29,12,12,0),rgba(29,12,12,.55) 38%,rgba(29,12,12,.85));color:#fff6ee}
 .plate h3{color:#fff6ee;font-size:clamp(26px,2.4vw,32px)}.plate address{font-style:normal;color:rgba(255,246,238,.85);font-size:15px;margin-top:6px}
 .plate .ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;margin-top:14px}.plate .ft .btn{min-height:46px;padding:0 20px;font-size:15px;background:#fff6ee;color:#3a1310}.plate .ft small{font-size:12px;color:rgba(255,246,238,.7)}
@@ -493,7 +493,7 @@ const C=[
  ['Сельскохозяйственная','Москва, Сельскохозяйственная ул., 37',['interior','counter','table','shelf','vase','green-table'],'Фотосъёмка Special']];
 const cg=document.getElementById('cafesGrid');
 cg.innerHTML=C.map((c,i)=>`<article class="cafe"><div class="gal"><div class="gt" tabindex="0" aria-label="Фото кофейни ${esc(c[0])}">${c[2].map((p,j)=>`<img src="${IMG[p]}" alt="${esc(c[0])}, фото ${j+1}" loading="lazy" draggable="false">`).join('')}</div><div class="dots" aria-hidden="true">${c[2].map((_,j)=>`<i${j?'':' class="on"'}></i>`).join('')}</div><button class="ga gp" type="button" aria-label="Предыдущее фото">←</button><button class="ga gn" type="button" aria-label="Следующее фото">→</button></div><div class="plate"><h3>${esc(c[0])}</h3><address>${esc(c[1])}</address><div class="ft"><a class="btn btn-wine" href="https://yandex.ru/maps/?text=${encodeURIComponent('Special кофейня '+c[1])}" target="_blank" rel="noopener">Яндекс Карты ↗</a><small>${esc(c[3])}</small></div></div></article>`).join('');
-const cards2=[...cg.children];
+const cards2=[...cg.children];let cfGal=false;
 cards2.forEach(card=>{const g=card.querySelector('.gal'),t=card.querySelector('.gt'),dots=[...card.querySelectorAll('.dots i')],n=dots.length;let i=0;
  const set=(k,anim=true)=>{i=k;t.style.transition=anim?'':'none';t.style.transform=`translateX(${-i*100}%)`;dots.forEach((d,j)=>d.classList.toggle('on',j===i))};
  const go=k=>set((k+n)%n);
@@ -513,7 +513,7 @@ cards2.forEach(card=>{const g=card.querySelector('.gal'),t=card.querySelector('.
  g.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;finish(false)});g.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;finish(true)});
  let tm=null;
  g.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('.ga')){tm=null;return}const p=e.touches[0],r=g.getBoundingClientRect(),rel=(p.clientX-r.left)/r.width;
-  if(rel<.2||rel>.8){tm=null;return}tm=1;sx=p.clientX;sy=p.clientY;dx=0;drag=null;W=r.width||1},{passive:true});
+  if(rel<.2||rel>.8){tm=null;return}tm=1;cfGal=true;sx=p.clientX;sy=p.clientY;dx=0;drag=null;W=r.width||1},{passive:true});
  g.addEventListener('touchmove',e=>{if(!tm)return;const p=e.touches[0];dx=p.clientX-sx;const dy=p.clientY-sy;
   if(drag===null){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;drag=Math.abs(dx)>=Math.abs(dy);if(!drag){tm=null;return}t.style.transition='none'}
   if(drag){e.preventDefault();move(damp(dx))}},{passive:false});
@@ -523,7 +523,14 @@ const cfPrev=document.getElementById('cfPrev'),cfNext=document.getElementById('c
 const cfStep=()=>cards2[0].getBoundingClientRect().width+18;
 const cfUpd=()=>{const max=cg.scrollWidth-cg.clientWidth,x=cg.scrollLeft;cfPrev.disabled=x<4;cfNext.disabled=x>max-4};
 cfPrev.onclick=()=>cg.scrollBy({left:-cfStep(),behavior:'smooth'});cfNext.onclick=()=>cg.scrollBy({left:cfStep(),behavior:'smooth'});
-cg.addEventListener('scroll',cfUpd,{passive:true});addEventListener('resize',cfUpd);cfUpd();
+cg.addEventListener('scroll',cfUpd,{passive:true});
+{let act=false,sx=0,sy=0,dx=0,st=0,dir=null;
+ cg.addEventListener('touchstart',e=>{const g=cfGal;cfGal=false;if(g||e.touches.length!==1){act=false;return}act=true;dir=null;dx=0;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=cg.scrollLeft},{passive:true});
+ cg.addEventListener('touchmove',e=>{if(!act)return;const p=e.touches[0];dx=p.clientX-sx;const dy=p.clientY-sy;
+  if(dir===null){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;dir=Math.abs(dx)>=Math.abs(dy)?'x':'y'}
+  if(dir==='x'){e.preventDefault();cg.scrollLeft=st-dx}},{passive:false});
+ const cEnd=()=>{if(!act)return;act=false;if(dir!=='x')return;const step=cfStep(),max=cg.scrollWidth-cg.clientWidth;let k=Math.round(st/step);if(dx<-40)k++;else if(dx>40)k--;k=Math.max(0,Math.min(cards2.length-1,k));cg.scrollTo({left:Math.min(k*step,max),behavior:'smooth'})};
+ cg.addEventListener('touchend',cEnd);cg.addEventListener('touchcancel',cEnd)}addEventListener('resize',cfUpd);cfUpd();
 if('IntersectionObserver' in window){const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cio.unobserve(e.target)}}),{threshold:.55});cards2.forEach(c=>cio.observe(c))}else cards2.forEach(c=>c.classList.add('in'));
 
 
